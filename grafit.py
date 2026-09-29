@@ -17,6 +17,8 @@ plt.style.use("custom.mplstyle")
 
 # TODO: Make ploting formatted and to a save file, option show.
 
+# TODO: Remove all AI functions and use text as formuli then call eval.
+
 # AI generated function - unvalidated
 def create_function(func_str: str, var_names=['x', 'a', 'b', 'c', 'd', 'f']):
     # Extract variables present in the user string
