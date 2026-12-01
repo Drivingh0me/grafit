@@ -24,7 +24,6 @@ plt.style.use("custom.mplstyle")
 
 import funky
 
-# Fix bounds
 def get_bounds(bounds, defaultBounds ,numVar):
     lowerBound = []
     upperBound = []
@@ -249,7 +248,7 @@ def main():
         "-a", "--format", help="data format", nargs=1
     )
     parser.add_argument(
-        "-b", "--bounds", help="fitting bounds", nargs='*'
+        "-b", "--bounds", help="fitting bounds"
     )
     parser.add_argument(
         "-d", "--debug", help="debug mode", action="store_true"
@@ -308,10 +307,13 @@ def main():
 
     # Bounds for fitting curve
     # Array size should match number of variables to optimize
-    usrBounds = ([0, 0], [10000000, 0.5])
-
-    if args.debug:
-        print(F"usrBounds:{usrBounds}")
+    # usrBounds = ([100, 0], [2000000, 0.005]) for SD-CN
+    usrBounds = ([], [])
+    if args.bounds is not None:
+        usrBounds = tuple(
+            [float(x) for x in pair.split(",")]
+            for pair in args.bounds.split(":")
+        )
 
     defaultBounds = [0, 10**12]
 
@@ -319,10 +321,11 @@ def main():
     bounds = get_bounds(usrBounds, defaultBounds ,numVar)
 
     if args.debug:
-        print(f"Bounds:{bounds}")
+        print(f"bounds: {bounds}")
 
     frmtdData = get_frmtdData(dataFormat, dataFile)
 
+    # Define vars to fill.
     data = np.transpose(frmtdData)
     xdata = data[0]
     data = np.delete(data, 0, axis=0)
