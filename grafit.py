@@ -1,8 +1,10 @@
+from mpl_toolkits.axes_grid1 import Divider, Size
 import numpy as np
 import argparse
 import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
 from scipy.optimize import curve_fit
-import inspect
+# import inspect
 import openpyxl as xl
 from tkinter import Tk
 from tkinter.filedialog import askopenfilename
@@ -11,58 +13,16 @@ import random
 
 plt.style.use("custom.mplstyle")
 
-# TODO: Add support for horiba files and config by name or config file.
+# TODO: Add support for horiba files and config by config file.
 
-# TODO: Partition source into multiple files.
+# TODO: Add support for pointing to a data dir with expression to match
+#       against for files instead of just a file.
 
 # TODO: Make ploting formatted and to a save file, option show.
 
 # TODO: Remove all AI functions and use text as formuli then call eval.
 
-# AI generated function - unvalidated
-def create_function(func_str: str, var_names=['x', 'a', 'b', 'c', 'd', 'f']):
-    # Extract variables present in the user string
-    # Ensure 'x' is always first
-    used_vars = [v for v in var_names if v in func_str]
-    if 'x' not in used_vars:
-        used_vars.insert(0, 'x')
-
-    # Construct standard function definition string
-    # Example: "def dynamic_func(x, a, b):\n    return a * np.exp(-b * x)"
-    args_str = ", ".join(used_vars)
-    code = f"def dynamic_func({args_str}):\n    return {func_str}"
-
-    # Execute code in a controlled context
-    local_env = {}
-    global_env = {'np': np, 'math': math}
-    exec(code, global_env, local_env)
-
-    func = local_env['dynamic_func']
-    # Attach helper attributes so the rest of your script stays intact
-    func.numvar = len(used_vars)
-    func.func_str = func_str
-
-    return func
-
-# # parameters = ("a","b")
-# def dflt_func_exp(x, a, b):
-#     return a * np.exp(-b * x)
-#
-# # parameters = ("a","b")
-# def dflt_func_dbl_exp(x, a, b, c, d):
-#     return a * (np.exp(-b * x) - np.exp(-c * x)) + d
-#
-# # parameters = ("a","b")
-# def dflt_func_exp_s(x, a, b, c):
-#     return a * np.exp(-b * (x + c))
-#
-# # parameters = ("a","b")
-# def dflt_func_dbl_exp_ind(x, a, b, c, d, f):
-#     return a * np.exp(-b * x) - c * np.exp(-d * x) + f
-#
-# # parameters = ("a","b")
-# def dflt_func_poly(x, a, b, c, d, f):
-#     return a * x**4 + b * x**3 + c * x**2 + d * x + f
+import funky
 
 # Fix bounds
 def get_bounds(bounds, defaultBounds ,numVar):
@@ -150,6 +110,16 @@ def get_frmtdData(dataFormat, dataFile):
         raise ValueError(f"Format value: {dataFormat} is out of range: 0-3")
     return frmtdData
 
+# AI generated, unverified ====================================================
+# Format each tick as e.g. 2.5 × 10⁶ (or use f'{x:.1e}' for 2.5e+06)
+def sci_fmt(x, pos):
+    if x == 0:
+        return "0"
+    exp = int(f"{x:e}".split("e")[1])
+    coeff = x / (10**exp)
+    return rf"${coeff:g} \times 10^{{{exp}}}$"
+# =============================================================================
+
 # Fit the function to the data
 def fit_data(
         data, xdata, func, optimizedParameters,
@@ -178,17 +148,34 @@ def fit_data(
         # Plot individual trials
         if sett_plot:
             try:
-                plt.figure(layout="constrained")
-                plt.plot(xdata, func(xdata, *ydata_try), '-', label='fit')
-                plt.plot(xdata, ydata, 'o', label='data')
-                plt.legend(
+                fig = plt.figure(figsize=(4, 4))
+
+                h = [Size.Fixed(0.8), Size.Fixed(2.0)]
+                v = [Size.Fixed(0.8), Size.Fixed(2.0)]
+
+                divider = Divider(fig, (0, 0, 1, 1), h, v, aspect=False)
+                ax = fig.add_axes(
+                    divider.get_position(),
+                    axes_locator=divider.new_locator(nx=1, ny=1)
+                )
+
+                # plt.figure(layout="constrained")
+                ax.plot(xdata, func(xdata, *ydata_try), '-', label='fit')
+                ax.plot(xdata, ydata, 'o', label='data')
+                # ax = plt.gca()
+                # ax.yaxis.set_major_formatter(ticker.FuncFormatter(sci_fmt))
+                ax.yaxis.set_major_formatter(ticker
+                    .StrMethodFormatter('{x:.1e}'))
+                ax.legend(
                     loc="upper center",
                     bbox_to_anchor=(0.5, -0.15),
                     ncol=2
                 )
-                plt.savefig(f"fig{n}.png")
-            except:
-                print("Failed to plot fit data")
+
+                fig.savefig(f"fig{n}.png", bbox_inches="tight", pad_inches=0.5)
+                plt.close(fig)
+            except Exception as e:
+                print(f"Failed to plot fit data: {e}")
 
         # Calculate integral by Riemann sum
         areaUnderCurve = np.sum(ydata)
@@ -296,7 +283,7 @@ def main():
     else:
         usr_func = "".join(args.equation)
 
-    my_func = create_function(usr_func)
+    my_func = funky.create_function(usr_func)
 
     # Open file explorer when no file provided from cli
     if args.file == []:
