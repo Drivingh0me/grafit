@@ -26,6 +26,6 @@ __-e/--equation__ Sets function to fit, eg. "a * np.exp(-b * x)". (1)
 - __-E/--Excel__ Export to excel file.
 - __-T/--Txt__ Export to text file.
 
-### Flags that are not yet implamented
+### Flags that are not yet implemented
 - __-a/--format__ Set the format for the data, eg. platereader.
 - __-c/--control__ Chooses a script file to control grafit. (1)
