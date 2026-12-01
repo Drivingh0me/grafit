@@ -15,12 +15,12 @@ plt.style.use("custom.mplstyle")
 
 # TODO: Add support for horiba files and config by config file.
 
+# TODO: Add optional GUI for easy set bounds and fn and multiple files.
+
 # TODO: Add support for pointing to a data dir with expression to match
 #       against for files instead of just a file.
 
-# TODO: Make ploting formatted and to a save file, option show.
-
-# TODO: Remove all AI functions and use text as formuli then call eval.
+# TODO: Make automatic format detection based on file.
 
 import funky
 
@@ -245,6 +245,7 @@ def main():
     parser.add_argument("file", help="files to analyze", nargs='*')
     parser.add_argument("-p", "--plot", help="plot data", action="store_true")
     parser.add_argument(
+        # Remove this and make format detection automatic.
         "-a", "--format", help="data format", nargs=1
     )
     parser.add_argument(
