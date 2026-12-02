@@ -45,7 +45,10 @@ def arr2str(arr):
 # DO THE WORK
 # Collect and format the data
 def frmt_csv(file):
-    return 1
+    wb = xl.load_workbook(file, data_only=True)
+    ws = wb.active
+    dArr = np.array(list(ws.values))
+    return dArr
 
 def frmt_pltreader(file):
     # Ignore non-utf8 characters
@@ -97,7 +100,8 @@ def get_frmtdData(dataFormat, dataFile):
             raise ValueError("File does not exist!")
 
     elif dataFormat == 1: # .csv file
-        raise ValueError("csv format not implemented")
+        # raise ValueError("csv format not implemented")
+        frmtdData = frmt_csv(dataFile)
 
     elif dataFormat == 2: # Plate reader .txt file
         frmtdData = frmt_pltreader(dataFile)
@@ -210,7 +214,8 @@ def export_xlsx(optimizedParameters, statistics, fname):
     ws = wb.active
 
     # Label coumns
-    # ws.append(parameters)
+    parameters = ("a", "b", "c..")
+    ws.append(parameters)
 
     for row in optimizedParameters:
         ws.append(row.tolist())
@@ -295,6 +300,9 @@ def main():
 
     if args.debug:
         print(f"File:{dataFile}")
+
+    if args.format is not None:
+        dataFormat = args.format
 
     # if agrgs.equation = "se" || "Ae^(-bx)"
     # if agrgs.equation = "se+b" || "ae^(-bx)+c"
